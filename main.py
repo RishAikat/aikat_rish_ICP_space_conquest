@@ -66,8 +66,8 @@ class Game:
                 print("Highscore 0")
 
 
-    def new(self):
-        self.load_data('level1.txt')
+    def new(self, level):
+        self.load_data(level)
         self.all_sprites = pg.sprite.Group()
         self.all_walls = pg.sprite.Group()
         self.all_asteroids = pg.sprite.Group()
@@ -79,6 +79,7 @@ class Game:
         self.all_planets = pg.sprite.Group()
         self.all_levels = pg.sprite.Group()
         self.all_pews = pg.sprite.Group()
+        self.all_pewps = pg.sprite.Group()
         # Instantiate Player Here 
         # Instantiates  all sprite classes
         for row, tiles in enumerate(self.map.data):
@@ -155,7 +156,7 @@ if __name__ == "__main__":
 
 
 while g.running:
-    g.new()
+    g.new('level1.txt')
     g.run()
 
 pg.quit()

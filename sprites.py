@@ -188,6 +188,18 @@ class Player(Sprite):
             for i in range(20):
                 Particle(self.game, hits[0].rect.x, hits[0].rect.y, RED)
                 hits[0].kill()
+        # Progresses to Next Level
+        hits = pg.sprite.spritecollide(self, self.game.all_levels, False)
+        if hits:
+            self.new_level = True
+        hits = pg.sprite.spritecollide(self, self.game.all_pewps, True)
+        for h in hits:
+            self.lives -= Enemy.power
+            self.game.score -= 1
+            #self.game.pickup_snd.play()
+            for i in range(20):
+                Particle(self.game, hits[0].rect.x, hits[0].rect.y, RED)
+                hits[0].kill()
         self.hit_rect.centerx = self.pos.x
         collide_with_walls(self, self.game.all_walls, 'x')
         self.hit_rect.centery = self.pos.y
@@ -290,6 +302,8 @@ class Enemy(Sprite):
         # Start with current frames and last update at zero so we can cycle through animations
         self.current_frame = 0
         self.last_update = 0
+        self.lives = 2
+        self.power = 1
         # Accounting for the states of the mob.
         self.jumping = False
         self.moving = False
@@ -326,6 +340,12 @@ class Enemy(Sprite):
     def update(self):   
         self.animate()
         self.pos += self.vel * self.speed * self.game.dt
+        hits = pg.sprite.spritecollide(self, self.game.all_pews, True)
+        for h in hits:
+            self.lives -=1
+            if self.lives <= 0:
+                self.kill
+            self.power += 1
         self.hit_rect.centerx = self.pos.x
         collide_with_walls(self, self.game.all_walls, 'x')
         self.hit_rect.centery = self.pos.y
@@ -472,6 +492,36 @@ class PewPew(Sprite):
         self.fired = False
 
     def update(self):
+        hits = pg.sprite.spritecollide(self, self.game.all_asteroids, False)
+        if hits:
+            self.kill()
+        self.rect.x += self.speed_x
+        self.rect.y += self.speed_y
+
+        if self.rect.y < 0 or self.rect.y > HEIGHT or self.rect.x < 0 or self.rect.x > WIDTH:
+            self.kill
+
+# Copied PewPew Class to Make Another Projectile Class with Sprite as Super Class
+class PewPewPew(Sprite):
+    def __init__(self, game, x, y, w, h, sx, sy):
+        self.groups = game.all_sprites, game.all_pewps
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        self.image = pg.Surface((w,h))
+        self.image.set_colorkey(BLACK)
+        self.rect = self.image.get_rect()
+        self.radius = TILESIZE / 8
+        pg.draw.circle(self.image, YELLOW, self.rect.center, self.radius)
+        self.rect.x = x
+        self.rect.y = y
+        self.speed_x = sx
+        self.speed_y = sy
+        self.fired = False
+
+    def update(self):
+        hits = pg.sprite.spritecollide(self, self.game.all_asteroids, False)
+        if hits:
+            self.kill
         self.rect.x += self.speed_x
         self.rect.y += self.speed_y
 
