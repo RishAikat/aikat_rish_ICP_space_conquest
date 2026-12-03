@@ -31,7 +31,7 @@ class Game:
         pg.init()
         pg.mixer.init
         self.screen = pg.display.set_mode((WIDTH, HEIGHT))
-        print('game class initialized')
+        #print('game class initialized')
         self.clock = pg.time.Clock()
         self.running = True
         self.playing = True
@@ -51,21 +51,48 @@ class Game:
         try:
             with open(self.game_save_file, 'x', encoding="utf-8") as file:
                 file.write("Hello World!")
-            print("File created successfully.")
+            #print("File created successfully.")
         except FileExistsError:
-            print("File already exists. No action taken.")
+            #print("File already exists. No action taken.")
+            pass
 
         # Open file to try set highscore with except set to 0
         with open(self.game_save_file, 'r') as f:
             try:
                 #if self.game.score > self.highscore:
                 self.highscore = int(f.read())
-                print("Highscore Set")
+                #print("Highscore Set")
             except:
                 self.highscore = 0
-                print("Highscore 0")
+                #print("Highscore 0")
 
-
+    def next_level(self, level):
+        self.load_data(level)
+        for row, tiles in enumerate(self.map.data):
+            for col, tile in enumerate(tiles):
+                if tile == 'B':
+                    Wall(self, col, row)
+                if tile == '1':
+                    Asteroid(self, col, row)
+                if tile == 'U':
+                    Level(self, col, row)
+                if tile == 'I':
+                    f = FloorTile(self, col, row, CYAN)
+                    f.variant = 'ice'
+        for row, tiles in enumerate(self.map.data):
+            for col, tile in enumerate(tiles):
+                
+                if tile == 'M':
+                    Mob(self, col, row)
+                if tile == 'E':
+                    Enemy(self, col, row)
+                if tile == '9':
+                    self.player = Player(self, col, row)
+                if tile == 'P':
+                    Planet(self, col, row)
+                if tile == 'G':
+                    Gem(self, col, row)
+    
     def new(self, level):
         self.load_data(level)
         self.all_sprites = pg.sprite.Group()
@@ -144,10 +171,12 @@ class Game:
     def draw(self):
         self.screen.fill(BLACK)
         self.all_sprites.draw(self.screen)
-        #self.draw_text("Frames per second: " + str(floor(1/self.dt)), 24, WHITE, WIDTH/2, HEIGHT/4)
+        self.draw_text("Frames per second: " + str(floor(1/self.dt)), 24, WHITE, WIDTH/2, HEIGHT/1.5)
         self.draw_text(f"Score:{self.score} ", 24, YELLOW, WIDTH/2, HEIGHT/9)
         self.draw_text(f"High Score:{self.highscore} ", 24, GOLD, WIDTH/2, HEIGHT/13)
         self.draw_text(f"Lives:{self.player.lives} ", 24, RED, WIDTH/2, HEIGHT/19)
+        self.draw_text(f"P:{self.player.collected_planets} ", 24, GREEN, WIDTH/2, HEIGHT/1.2)
+        self.draw_text(f"E:{self.player.killed_enemies} ", 24, GREEN, WIDTH/2, HEIGHT/1.35)
         pg.display.flip()
 
 #Starts Game

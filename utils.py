@@ -1,6 +1,7 @@
 # Importing modules
 import pygame as pg
 from settings import *
+from sprites import *
 from math import floor
 
 #Instantiates Map
@@ -16,7 +17,7 @@ class Map:
         # self.tileheight = len(self.data)
         # self.width = self.tilewidth * TILESIZE
         # self.height = self.tileheight * TILESIZE
-        print('map instantiated')
+        #print('map instantiated')
 
 # Creates And Updates Character
 class Spritesheet:
@@ -42,3 +43,30 @@ class Cooldown():
         self.delta = self.current_time - self.event_time
     def timer(self):
         self.current_time = floor((pg.time.get_ticks())/1000)
+
+# class Refresh_Map():
+#     for row, tiles in enumerate(self.map.data):
+#         for col, tile in enumerate(tiles):
+#             if tile == 'B':
+#                 Wall(self, col, row)
+#             if tile == '1':
+#                 Asteroid(self, col, row)
+#             if tile == 'U':
+#                 Level(self, col, row)
+#             if tile == 'I':
+#                 f = FloorTile(self, col, row, CYAN)
+#                 f.variant = 'ice'
+            
+            
+#     for row, tiles in enumerate(self.map.data):
+#         for col, tile in enumerate(tiles):
+#             if tile == 'M':
+#                 Mob(self, col, row)
+#             if tile == 'E':
+#                 Enemy(self, col, row)
+#             if tile == '9':
+#                 self.player = Player(self, col, row)
+#             if tile == 'P':
+#                 Planet(self, col, row)
+#             if tile == 'G':
+#                 Gem(self, col, row)

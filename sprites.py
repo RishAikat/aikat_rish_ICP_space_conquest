@@ -62,9 +62,13 @@ class Player(Sprite):
         self.jumping = False
         self.moving = False
         self.gems = 0
+        self.level = 1
+        self.collected_planets = 0
+        self.killed_enemies = 0
+        self.counter = 1
         self.ammo = MAX_AMMO
         self.lives = 100
-        print("player instance created")
+        #print("player instance created")
         self.load_images()
 
     # Gets player input
@@ -132,6 +136,7 @@ class Player(Sprite):
 
     #Rules for Character Movement
     def update(self):
+        print(self.pos)
         self.animate()
         self.acc = vec(0,0)
         self.get_keys()
@@ -174,11 +179,12 @@ class Player(Sprite):
             for i in range(20):
                 Particle(self.game, hits[0].rect.x, hits[0].rect.y, GREEN)
                 hits[0].kill()
+            self.collected_planets += 1
         # Asteroid Collision
         hits = pg.sprite.spritecollide(self, self.game.all_asteroids, True)
         for h in hits:
             self.lives -= 1
-            self.game.score -= 2
+            self.game.score -= 1
         # Enemy Collision
         hits = pg.sprite.spritecollide(self, self.game.all_enemies, True)
         for h in hits:
@@ -190,16 +196,30 @@ class Player(Sprite):
                 hits[0].kill()
         # Progresses to Next Level
         hits = pg.sprite.spritecollide(self, self.game.all_levels, False)
-        if hits:
-            self.new_level = True
+        if hits and self.level == 1:
+            if self.collected_planets > 16 and self.killed_enemies > 10:
+                self.game.next_level('level2.txt')
+                self.level += 1
+                #self.game.all_sprites.kill()
+                self.collected_planets = 0
+                self.killed_enemies = 0
+        if hits and self.level == 2:
+            if self.collected_planets > 16 and self.killed_enemies > 10:
+                self.game.next_level('level3.txt')
+                self.level += 1
+                #self.game.all_sprites.kill()
+                self.collected_planets = 0
+                self.killed_enemies = 0
         hits = pg.sprite.spritecollide(self, self.game.all_pewps, True)
         for h in hits:
-            self.lives -= Enemy.power
+            self.lives -= 1 #Enemy.power
             self.game.score -= 1
             #self.game.pickup_snd.play()
-            for i in range(20):
+            
+            for i in range(50):
                 Particle(self.game, hits[0].rect.x, hits[0].rect.y, RED)
                 hits[0].kill()
+        
         self.hit_rect.centerx = self.pos.x
         collide_with_walls(self, self.game.all_walls, 'x')
         self.hit_rect.centery = self.pos.y
@@ -231,7 +251,7 @@ class Mob(Sprite):
         # Accounting for the states of the mob.
         self.jumping = False
         self.moving = False
-        print("enemy instance created")
+        #print("enemy instance created")
         self.load_images()
 
     # Picks Up Mob Skins
@@ -302,12 +322,12 @@ class Enemy(Sprite):
         # Start with current frames and last update at zero so we can cycle through animations
         self.current_frame = 0
         self.last_update = 0
-        self.lives = 2
-        self.power = 1
+        self.lives = 4
+        #self.power = 1
         # Accounting for the states of the mob.
         self.jumping = False
         self.moving = False
-        print("enemy instance created")
+        #print("enemy instance created")
         self.load_images()
 
     # Picks Up Mob Skins
@@ -344,8 +364,25 @@ class Enemy(Sprite):
         for h in hits:
             self.lives -=1
             if self.lives <= 0:
-                self.kill
-            self.power += 1
+                self.kill()
+                self.game.player.killed_enemies += 1
+            #self.power += 1
+        
+        # def has_line_of_sight(self, target, obstacles):
+        #     start_pos = self.rect.center
+        #     end_pos = (target.rect.centerx, target.rect.centery)
+
+        #     for obstacle in obstacles:
+        #         if obstacle.rect.clipline(start_pos, end_pos):
+        #            return False  # View is blocked
+
+        #     return True  # View is clear
+
+        # #if has_line_of_sight(self, self.game.player, self.game.all_asteroids) == True:
+        # PewPewPew(self.game, self.hit_rect.centerx, self.rect.centery, TILESIZE/8, TILESIZE/8, self.game.player)
+
+
+        
         self.hit_rect.centerx = self.pos.x
         collide_with_walls(self, self.game.all_walls, 'x')
         self.hit_rect.centery = self.pos.y
@@ -364,7 +401,7 @@ class Wall(Sprite):
         self.vel = vec(0,0)
         self.pos = vec(x,y) * TILESIZE
         self.rect.center = self.pos
-        print("Wall Instance Created")
+        #print("Wall Instance Created")
 
 # Copied Wall Class to make Asteroid Class with Sprite as Super Class
 class Asteroid(Sprite):
@@ -379,7 +416,12 @@ class Asteroid(Sprite):
         self.vel = vec(0,0)
         self.pos = vec(x,y) * TILESIZE
         self.rect.center = self.pos
-        print("Asteroid Instance Created")
+        #print("Asteroid Instance Created")
+
+        def update():
+            hits = pg.sprite.spritecollide(self, self.game.player, False)
+            if hits:
+                self.kill()
 
 # Copied Wall Class to Make FloorTile Class with Sprite as Super Class
 class FloorTile(Sprite):
@@ -393,7 +435,7 @@ class FloorTile(Sprite):
         self.vel = vec(0,0)
         self.pos = vec(x,y) * TILESIZE
         self.rect.center = self.pos
-        print("Tile Instance Created")
+        #print("Tile Instance Created")
         self.variant = ""
 
 # Copied Wall Class to Make Particle Class with Sprite as Super Class
@@ -411,9 +453,9 @@ class Particle(Sprite):
         self.rect.center = self.pos
         self.countdown = Cooldown()
         self.countdown.event_time = floor(pg.time.get_ticks()/1000)
-        print("Particle Instance Created")
-        print(self.rect.x)
-        print(self.rect.y)
+        #print("Particle Instance Created")
+        #print(self.rect.x)
+        #print(self.rect.y)
 
     # Randomizes Directions and Removes after Duration
     def update(self):
@@ -436,7 +478,7 @@ class Gem(Sprite):
         self.vel = vec(0,0)
         self.pos = vec(x,y) * TILESIZE
         self.rect.center = self.pos
-        print("Gem Instance Created")
+        #print("Gem Instance Created")
 
 # Copied Gem Class to Make Planet Class with Sprite as Super Class
 class Planet(Sprite):
@@ -458,7 +500,7 @@ class Planet(Sprite):
         self.vel = vec(0,0)
         self.pos = vec(x,y) * TILESIZE
         self.rect.center = self.pos
-        print("Planet Instance Created")
+        #print("Planet Instance Created")
 
 # Copied Gem Class to Make Level Class with Sprite as Super Class
 class Level(Sprite):
@@ -472,7 +514,7 @@ class Level(Sprite):
         self.vel = vec(0,0)
         self.pos = vec(x,y) * TILESIZE
         self.rect.center = self.pos
-        print("LevelUp Instance Created")
+        #print("LevelUp Instance Created")
 
 # Copied Particle Class to Make Projectile Class with Sprite as Super Class
 class PewPew(Sprite):
@@ -503,7 +545,7 @@ class PewPew(Sprite):
 
 # Copied PewPew Class to Make Another Projectile Class with Sprite as Super Class
 class PewPewPew(Sprite):
-    def __init__(self, game, x, y, w, h, sx, sy):
+    def __init__(self, game, x, y, w, h, obj):
         self.groups = game.all_sprites, game.all_pewps
         Sprite.__init__(self, self.groups)
         self.game = game
@@ -514,16 +556,16 @@ class PewPewPew(Sprite):
         pg.draw.circle(self.image, YELLOW, self.rect.center, self.radius)
         self.rect.x = x
         self.rect.y = y
-        self.speed_x = sx
-        self.speed_y = sy
+        direction = vec(obj.rect.centerx - self.rect.centerx, obj.rect.centery - self.rect.centery)
+        self.vel = direction * 100
         self.fired = False
 
     def update(self):
         hits = pg.sprite.spritecollide(self, self.game.all_asteroids, False)
         if hits:
             self.kill
-        self.rect.x += self.speed_x
-        self.rect.y += self.speed_y
+        # self.rect.x += self.speed_x
+        # self.rect.y += self.speed_y
 
         if self.rect.y < 0 or self.rect.y > HEIGHT or self.rect.x < 0 or self.rect.x > WIDTH:
             self.kill
