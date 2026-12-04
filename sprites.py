@@ -441,7 +441,7 @@ class FloorTile(Sprite):
         self.rect = self.image.get_rect()
         self.vel = vec(0,0)
         self.pos = vec(x,y) * TILESIZE
-        self.rect.center = self.pos
+        self.rect.center = self.pos 
         #print("Tile Instance Created")
         self.variant = ""
         self.load_images()
