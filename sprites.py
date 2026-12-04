@@ -136,7 +136,7 @@ class Player(Sprite):
 
     #Rules for Character Movement
     def update(self):
-        print(self.pos)
+        #print(self.pos)
         self.animate()
         self.acc = vec(0,0)
         self.get_keys()
@@ -198,18 +198,22 @@ class Player(Sprite):
         hits = pg.sprite.spritecollide(self, self.game.all_levels, False)
         if hits and self.level == 1:
             if self.collected_planets > 16 and self.killed_enemies > 10:
+                self.level += 1
+                self.collected_planets = 0
+                self.killed_enemies = 0
+                for sprite in self.game.all_sprites:
+                    sprite.kill()
                 self.game.next_level('level2.txt')
-                self.level += 1
-                #self.game.all_sprites.kill()
-                self.collected_planets = 0
-                self.killed_enemies = 0
+
         if hits and self.level == 2:
-            if self.collected_planets > 16 and self.killed_enemies > 10:
-                self.game.next_level('level3.txt')
+            if self.collected_planets > 31 and self.killed_enemies > 11:
                 self.level += 1
-                #self.game.all_sprites.kill()
                 self.collected_planets = 0
                 self.killed_enemies = 0
+                for sprite in self.game.all_sprites:
+                    sprite.kill()
+                self.game.next_level('level3.txt')
+
         hits = pg.sprite.spritecollide(self, self.game.all_pewps, True)
         for h in hits:
             self.lives -= 1 #Enemy.power
@@ -416,6 +420,8 @@ class Asteroid(Sprite):
         self.vel = vec(0,0)
         self.pos = vec(x,y) * TILESIZE
         self.rect.center = self.pos
+        self.current_frame = 0
+        self.last_update = 0
         #print("Asteroid Instance Created")
 
         def update():
@@ -425,18 +431,51 @@ class Asteroid(Sprite):
 
 # Copied Wall Class to Make FloorTile Class with Sprite as Super Class
 class FloorTile(Sprite):
-    def __init__(self, game, x, y, color):
+    def __init__(self, game, x, y):
         self.groups = game.all_sprites, game.all_tiles
         Sprite.__init__(self, self.groups)
         self.game = game
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "spritesheetice.png"))
         self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.image.fill(color)
+        self.image = self.spritesheet.get_image(0,0,TILESIZE,TILESIZE)
         self.rect = self.image.get_rect()
         self.vel = vec(0,0)
         self.pos = vec(x,y) * TILESIZE
         self.rect.center = self.pos
         #print("Tile Instance Created")
         self.variant = ""
+        self.load_images()
+
+        # Takes images from spritesheet
+        def load_images(self):
+            self.idle_frames = [self.spritesheet.get_image(0, 0, TILESIZE, TILESIZE), 
+                                self.spritesheet.get_image(32, 0, TILESIZE, TILESIZE), 
+                                self.spritesheet.get_image(64, 0, TILESIZE, TILESIZE), 
+                                self.spritesheet.get_image(96, 0, TILESIZE, TILESIZE),
+                                self.spritesheet.get_image(0, 32, TILESIZE, TILESIZE), 
+                                self.spritesheet.get_image(32, 32, TILESIZE, TILESIZE), 
+                                self.spritesheet.get_image(64, 32, TILESIZE, TILESIZE), 
+                                self.spritesheet.get_image(96, 32, TILESIZE, TILESIZE),
+                                self.spritesheet.get_image(0, 64, TILESIZE, TILESIZE), 
+                                self.spritesheet.get_image(32, 64, TILESIZE, TILESIZE),
+                                self.spritesheet.get_image(64, 64, TILESIZE, TILESIZE), 
+                                self.spritesheet.get_image(96, 64, TILESIZE, TILESIZE), 
+                                self.spritesheet.get_image(0, 96, TILESIZE, TILESIZE), 
+                                self.spritesheet.get_image(32, 96, TILESIZE, TILESIZE)]
+            
+        # Cycles through Ice Animations
+        def animate(self):
+            now = pg.time.get_ticks()
+            if now - self.last_update > 350:
+                self.last_update = now
+                self.current_frame = (self.current_frame + 1) % len(self.idle_frames)
+                bottom = self.rect.bottom
+                self.image = self.idle_frames[self.current_frame]
+                self.rect = self.image.get_rect()
+                self.rect.bottom = bottom
+
+        def update(self):
+            self.animate()
 
 # Copied Wall Class to Make Particle Class with Sprite as Super Class
 class Particle(Sprite):

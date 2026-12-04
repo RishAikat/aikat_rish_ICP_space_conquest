@@ -77,7 +77,7 @@ class Game:
                 if tile == 'U':
                     Level(self, col, row)
                 if tile == 'I':
-                    f = FloorTile(self, col, row, CYAN)
+                    f = FloorTile(self, col, row)
                     f.variant = 'ice'
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
