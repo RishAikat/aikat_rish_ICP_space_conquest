@@ -182,9 +182,11 @@ class Player(Sprite):
             self.collected_planets += 1
         # Asteroid Collision
         hits = pg.sprite.spritecollide(self, self.game.all_asteroids, True)
-        for h in hits:
+        if hits:
             self.lives -= 1
             self.game.score -= 1
+            #self.kill()
+            #self.game.next_level('level21.txt')
         # Enemy Collision
         hits = pg.sprite.spritecollide(self, self.game.all_enemies, True)
         for h in hits:
@@ -206,7 +208,7 @@ class Player(Sprite):
                 self.game.next_level('level2.txt')
 
         if hits and self.level == 2:
-            if self.collected_planets > 31 and self.killed_enemies > 11:
+            if self.collected_planets > 29 and self.killed_enemies > 31:
                 self.level += 1
                 self.collected_planets = 0
                 self.killed_enemies = 0
@@ -360,7 +362,12 @@ class Enemy(Sprite):
                 self.image = self.moving_frames[self.current_frame]
                 self.rect = self.image.get_rect()
                 self.rect.bottom = bottom
-    
+
+    def spawn_gem(self):
+        x = self.pos.x
+        y = self.pos.y
+        Gem.spawn_gem(self.game, x, y)
+
     def update(self):   
         self.animate()
         self.pos += self.vel * self.speed * self.game.dt
@@ -368,6 +375,7 @@ class Enemy(Sprite):
         for h in hits:
             self.lives -=1
             if self.lives <= 0:
+                #self.spawn_gem()
                 self.kill()
                 self.game.player.killed_enemies += 1
             #self.power += 1
@@ -383,7 +391,8 @@ class Enemy(Sprite):
         #     return True  # View is clear
 
         # #if has_line_of_sight(self, self.game.player, self.game.all_asteroids) == True:
-        # PewPewPew(self.game, self.hit_rect.centerx, self.rect.centery, TILESIZE/8, TILESIZE/8, self.game.player)
+        
+        PewPewPew(self.game, (self.rect.x+16), (self.rect.y+16), TILESIZE/8, TILESIZE/8, self.game.player)
 
 
         
@@ -424,10 +433,10 @@ class Asteroid(Sprite):
         self.last_update = 0
         #print("Asteroid Instance Created")
 
-        def update():
-            hits = pg.sprite.spritecollide(self, self.game.player, False)
-            if hits:
-                self.kill()
+    # def update():
+    #     hits = pg.sprite.spritecollide(self, self.game.player, False)
+    #     if hits:
+    #         self.kill()
 
 # Copied Wall Class to Make FloorTile Class with Sprite as Super Class
 class FloorTile(Sprite):
@@ -444,38 +453,40 @@ class FloorTile(Sprite):
         self.rect.center = self.pos 
         #print("Tile Instance Created")
         self.variant = ""
-        self.load_images()
+        self.current_frame = 0
+        self.last_update = 0
+        self.load_images()  
 
-        # Takes images from spritesheet
-        def load_images(self):
-            self.idle_frames = [self.spritesheet.get_image(0, 0, TILESIZE, TILESIZE), 
-                                self.spritesheet.get_image(32, 0, TILESIZE, TILESIZE), 
-                                self.spritesheet.get_image(64, 0, TILESIZE, TILESIZE), 
-                                self.spritesheet.get_image(96, 0, TILESIZE, TILESIZE),
-                                self.spritesheet.get_image(0, 32, TILESIZE, TILESIZE), 
-                                self.spritesheet.get_image(32, 32, TILESIZE, TILESIZE), 
-                                self.spritesheet.get_image(64, 32, TILESIZE, TILESIZE), 
-                                self.spritesheet.get_image(96, 32, TILESIZE, TILESIZE),
-                                self.spritesheet.get_image(0, 64, TILESIZE, TILESIZE), 
-                                self.spritesheet.get_image(32, 64, TILESIZE, TILESIZE),
-                                self.spritesheet.get_image(64, 64, TILESIZE, TILESIZE), 
-                                self.spritesheet.get_image(96, 64, TILESIZE, TILESIZE), 
-                                self.spritesheet.get_image(0, 96, TILESIZE, TILESIZE), 
-                                self.spritesheet.get_image(32, 96, TILESIZE, TILESIZE)]
+    # Takes images from spritesheet
+    def load_images(self):
+        self.idle_frames = [self.spritesheet.get_image(0, 0, TILESIZE, TILESIZE), 
+                            self.spritesheet.get_image(32, 0, TILESIZE, TILESIZE), 
+                            self.spritesheet.get_image(64, 0, TILESIZE, TILESIZE), 
+                            self.spritesheet.get_image(96, 0, TILESIZE, TILESIZE),
+                            self.spritesheet.get_image(0, 32, TILESIZE, TILESIZE), 
+                            self.spritesheet.get_image(32, 32, TILESIZE, TILESIZE), 
+                            self.spritesheet.get_image(64, 32, TILESIZE, TILESIZE), 
+                            self.spritesheet.get_image(96, 32, TILESIZE, TILESIZE),
+                            self.spritesheet.get_image(0, 64, TILESIZE, TILESIZE), 
+                            self.spritesheet.get_image(32, 64, TILESIZE, TILESIZE),
+                            self.spritesheet.get_image(64, 64, TILESIZE, TILESIZE), 
+                            self.spritesheet.get_image(96, 64, TILESIZE, TILESIZE), 
+                            self.spritesheet.get_image(0, 96, TILESIZE, TILESIZE), 
+                            self.spritesheet.get_image(32, 96, TILESIZE, TILESIZE)]
             
         # Cycles through Ice Animations
-        def animate(self):
-            now = pg.time.get_ticks()
-            if now - self.last_update > 350:
-                self.last_update = now
-                self.current_frame = (self.current_frame + 1) % len(self.idle_frames)
-                bottom = self.rect.bottom
-                self.image = self.idle_frames[self.current_frame]
-                self.rect = self.image.get_rect()
-                self.rect.bottom = bottom
+    def animate(self):
+        now = pg.time.get_ticks()
+        if now - self.last_update > 350:
+            self.last_update = now
+            self.current_frame = (self.current_frame + 1) % len(self.idle_frames)
+            bottom = self.rect.bottom
+            self.image = self.idle_frames[self.current_frame]
+            self.rect = self.image.get_rect()
+            self.rect.bottom = bottom
 
-        def update(self):
-            self.animate()
+    def update(self):
+        self.animate()
 
 # Copied Wall Class to Make Particle Class with Sprite as Super Class
 class Particle(Sprite):
@@ -518,6 +529,10 @@ class Gem(Sprite):
         self.pos = vec(x,y) * TILESIZE
         self.rect.center = self.pos
         #print("Gem Instance Created")
+
+    def spawn_gem(game, x, y):
+        new_sprite = Gem(game, x, y)
+        game.all_sprites.add(new_sprite)
 
 # Copied Gem Class to Make Planet Class with Sprite as Super Class
 class Planet(Sprite):
@@ -580,7 +595,7 @@ class PewPew(Sprite):
         self.rect.y += self.speed_y
 
         if self.rect.y < 0 or self.rect.y > HEIGHT or self.rect.x < 0 or self.rect.x > WIDTH:
-            self.kill
+            self.kill()
 
 # Copied PewPew Class to Make Another Projectile Class with Sprite as Super Class
 class PewPewPew(Sprite):
@@ -596,15 +611,19 @@ class PewPewPew(Sprite):
         self.rect.x = x
         self.rect.y = y
         direction = vec(obj.rect.centerx - self.rect.centerx, obj.rect.centery - self.rect.centery)
-        self.vel = direction * 100
+        self.vel = direction * 20
+        self.count = 0
         self.fired = False
 
     def update(self):
         hits = pg.sprite.spritecollide(self, self.game.all_asteroids, False)
         if hits:
-            self.kill
-        # self.rect.x += self.speed_x
-        # self.rect.y += self.speed_y
-
+            self.kill()
+        self.rect.centerx += (self.game.player.rect.centerx - self.rect.centerx)/15
+        self.rect.centery += (self.game.player.rect.centery - self.rect.centery)/15
+        if self.count >= 14:
+            self.kill()
+        self.count += 1
+        
         if self.rect.y < 0 or self.rect.y > HEIGHT or self.rect.x < 0 or self.rect.x > WIDTH:
-            self.kill
+            self.kill()

@@ -3,6 +3,32 @@
 # I do solemnly swear to create concise and informative comments
 
 '''
+
+BBBBBBBBBBBBBBBBBBBBBBBBUUUBBBB
+B...G.....E..I.E.....PPPPPPPPPB
+B..E.1P..1.1...GG...II..IG....B
+B.1.....1111111111111111111111B
+B.II......11.....1.1..1....I..B
+B.1..P..1IIIIIII.IIIIIIIIIIIIIB
+B.1..1P....1...1..1.P1I.11....B
+B11111111111111111.1111....E..B
+B1.E....111.1..1111..1.1..G1.1B
+B1.111G1.1I.E1.1..1...P..1...1B
+B...1E1E.IIIIIIIIIIII.IIII.E1.B
+B..1.P111111111111111111111111B
+B1I.1E.I...I.1I.E11I1III.E.1.EB
+B.EE..1IIIIIIIIIIIIIIIIII.II..B
+B..IIIIIIIIIIIIIIIIIIIIIII.I..B
+B1111111111111111111111...1...B
+BE.1..1..I..1E..1....1.E......B
+B...E1..1E....1P.1G.1..111E11.B
+B1...1I..I.I.EI.IIII.IE.I.I.I.B.
+B1...GE.PE11111111111111111111B.
+B........IIII...I.I1..I...PPPPB
+BI1.....I..IIIII..PI...I..PPPPB
+B..PI.....G...I.I1.I....1.PPP9B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
 The game engine consists of three (four) basic components:
 Input - keys, buttons, voice, mouse, touch, breath, movement, control stick
 Process - input processed (direction of control, magnitude)
@@ -177,6 +203,7 @@ class Game:
         self.draw_text(f"Lives:{self.player.lives} ", 24, RED, WIDTH/2, HEIGHT/19)
         self.draw_text(f"P:{self.player.collected_planets} ", 24, GREEN, WIDTH/2, HEIGHT/1.2)
         self.draw_text(f"E:{self.player.killed_enemies} ", 24, GREEN, WIDTH/2, HEIGHT/1.35)
+        self.draw_text("WASD - Move, F - Shoot, C - Reload", 16, BLUE, WIDTH/2, HEIGHT/1.05)
         pg.display.flip()
 
 #Starts Game
