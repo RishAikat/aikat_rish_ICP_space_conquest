@@ -17,6 +17,7 @@ RED = (255, 50, 50)
 YELLOW = (255, 255, 50)
 GOLD = (255, 215, 0)
 CYAN = (0, 254, 252)
+PINK = (218, 24, 32)
 
 # Player Settings
 PLAYER_ACC = 1

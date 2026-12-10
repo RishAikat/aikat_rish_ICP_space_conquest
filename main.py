@@ -49,6 +49,7 @@ from os import path
 from settings import *
 from sprites import *
 from utils import *
+import time
 
 
 # Class Blueprint for Entire Game
@@ -200,11 +201,17 @@ class Game:
         self.draw_text("Frames per second: " + str(floor(1/self.dt)), 24, WHITE, WIDTH/2, HEIGHT/1.5)
         self.draw_text(f"Score:{self.score} ", 24, YELLOW, WIDTH/2, HEIGHT/9)
         self.draw_text(f"High Score:{self.highscore} ", 24, GOLD, WIDTH/2, HEIGHT/13)
-        self.draw_text(f"Lives:{self.player.lives} ", 24, RED, WIDTH/2, HEIGHT/19)
+        self.draw_text(f"Lives:{self.player.lives} ", 24, PINK, WIDTH/2, HEIGHT/19)
         self.draw_text(f"P:{self.player.collected_planets} ", 24, GREEN, WIDTH/2, HEIGHT/1.2)
         self.draw_text(f"E:{self.player.killed_enemies} ", 24, GREEN, WIDTH/2, HEIGHT/1.35)
         self.draw_text("WASD - Move, F - Shoot, C - Reload", 16, BLUE, WIDTH/2, HEIGHT/1.05)
         pg.display.flip()
+        if self.player.lives <= 0:
+            self.draw_text("GAME OVER", 160, RED, WIDTH/2, HEIGHT/2.5)
+            pg.display.flip()
+            time.sleep(3)
+            pg.quit()
+
 
 #Starts Game
 if __name__ == "__main__":

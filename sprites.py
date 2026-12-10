@@ -329,6 +329,8 @@ class Enemy(Sprite):
         self.current_frame = 0
         self.last_update = 0
         self.lives = 4
+        self.shoot_paused_until = 0
+        self.duration_ms = 3
         #self.power = 1
         # Accounting for the states of the mob.
         self.jumping = False
@@ -370,7 +372,6 @@ class Enemy(Sprite):
 
     def update(self):   
         self.animate()
-        self.pos += self.vel * self.speed * self.game.dt
         hits = pg.sprite.spritecollide(self, self.game.all_pews, True)
         for h in hits:
             self.lives -=1
@@ -392,7 +393,13 @@ class Enemy(Sprite):
 
         # #if has_line_of_sight(self, self.game.player, self.game.all_asteroids) == True:
         
-        PewPewPew(self.game, (self.rect.x+16), (self.rect.y+16), TILESIZE/8, TILESIZE/8, self.game.player)
+        self.shoot_paused_until = pg.time.get_ticks() + self.duration_ms
+        current_time = pg.time.get_ticks()
+        if current_time >= self.shoot_paused_until:
+            for i in range(4):
+                PewPewPew(self.game, (self.rect.x+16), (self.rect.y+16), TILESIZE/8, TILESIZE/8, self.game.player)
+
+
 
 
         
@@ -599,7 +606,7 @@ class PewPew(Sprite):
 
 # Copied PewPew Class to Make Another Projectile Class with Sprite as Super Class
 class PewPewPew(Sprite):
-    def __init__(self, game, x, y, w, h, obj):
+    def __init__(self, game, x, y, w, h):
         self.groups = game.all_sprites, game.all_pewps
         Sprite.__init__(self, self.groups)
         self.game = game
@@ -610,18 +617,18 @@ class PewPewPew(Sprite):
         pg.draw.circle(self.image, YELLOW, self.rect.center, self.radius)
         self.rect.x = x
         self.rect.y = y
-        direction = vec(obj.rect.centerx - self.rect.centerx, obj.rect.centery - self.rect.centery)
-        self.vel = direction * 20
         self.count = 0
+        self.objx = self.game.player.rect.centerx
+        self.objy = self.game.player.rect.centery
         self.fired = False
 
     def update(self):
         hits = pg.sprite.spritecollide(self, self.game.all_asteroids, False)
         if hits:
             self.kill()
-        self.rect.centerx += (self.game.player.rect.centerx - self.rect.centerx)/15
-        self.rect.centery += (self.game.player.rect.centery - self.rect.centery)/15
-        if self.count >= 14:
+        self.rect.centerx += (self.objx - self.rect.centerx)/4
+        self.rect.centery += (self.objy - self.rect.centery)/4
+        if self.count >= 4:
             self.kill()
         self.count += 1
         
