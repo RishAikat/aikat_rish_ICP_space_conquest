@@ -331,6 +331,7 @@ class Enemy(Sprite):
         self.lives = 4
         self.shoot_paused_until = 0
         self.duration_ms = 3
+        self.count = 0
         #self.power = 1
         # Accounting for the states of the mob.
         self.jumping = False
@@ -393,12 +394,23 @@ class Enemy(Sprite):
 
         # #if has_line_of_sight(self, self.game.player, self.game.all_asteroids) == True:
         
-        self.shoot_paused_until = pg.time.get_ticks() + self.duration_ms
-        current_time = pg.time.get_ticks()
-        if current_time >= self.shoot_paused_until:
-            for i in range(4):
-                PewPewPew(self.game, (self.rect.x+16), (self.rect.y+16), TILESIZE/8, TILESIZE/8, self.game.player)
-
+        # self.shoot_paused_until = pg.time.get_ticks() + self.duration_ms
+        # current_time = pg.time.get_ticks()
+        # if current_time >= self.shoot_paused_until:
+        #     for i in range(4):
+        #         PewPewPew(self.game, (self.rect.x+16), (self.rect.y+16), TILESIZE/8, TILESIZE/8, self.game.player)
+        self.count += 1
+        if self.count == 100:
+            PewPewPew(self.game, (self.rect.x+16), (self.rect.y+16), TILESIZE/8, TILESIZE/8)
+            self.count = 0
+   
+        # self.countdown = Cooldown()
+        # self.countdown.event_time = floor(pg.time.get_ticks()/1000)
+        # self.countdown.ticking()
+        # self.pos += self.vel * self.speed * self.game.dt
+        # if self.countdown.delta > 1:
+        #     for i in range(4):
+        #          PewPewPew(self.game, (self.rect.x+16), (self.rect.y+16), TILESIZE/8, TILESIZE/8, self.game.player)
 
 
 
@@ -617,20 +629,20 @@ class PewPewPew(Sprite):
         pg.draw.circle(self.image, YELLOW, self.rect.center, self.radius)
         self.rect.x = x
         self.rect.y = y
-        self.count = 0
         self.objx = self.game.player.rect.centerx
         self.objy = self.game.player.rect.centery
+        self.count = 0
         self.fired = False
 
     def update(self):
-        hits = pg.sprite.spritecollide(self, self.game.all_asteroids, False)
-        if hits:
-            self.kill()
-        self.rect.centerx += (self.objx - self.rect.centerx)/4
-        self.rect.centery += (self.objy - self.rect.centery)/4
-        if self.count >= 4:
+        self.rect.centerx += (self.objx - self.rect.centerx)/60
+        self.rect.centery += (self.objy - self.rect.centery)/60
+        if self.count >= 61:
             self.kill()
         self.count += 1
         
         if self.rect.y < 0 or self.rect.y > HEIGHT or self.rect.x < 0 or self.rect.x > WIDTH:
+            self.kill()
+        hits = pg.sprite.spritecollide(self, self.game.all_asteroids, False)
+        if hits:
             self.kill()

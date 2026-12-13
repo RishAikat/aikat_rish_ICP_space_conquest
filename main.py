@@ -205,6 +205,7 @@ class Game:
         self.draw_text(f"P:{self.player.collected_planets} ", 24, GREEN, WIDTH/2, HEIGHT/1.2)
         self.draw_text(f"E:{self.player.killed_enemies} ", 24, GREEN, WIDTH/2, HEIGHT/1.35)
         self.draw_text("WASD - Move, F - Shoot, C - Reload", 16, BLUE, WIDTH/2, HEIGHT/1.05)
+        self.draw_text("Collect all planets, Kill all enemies", 16, RED, WIDTH/8, HEIGHT/450)
         pg.display.flip()
         if self.player.lives <= 0:
             self.draw_text("GAME OVER", 160, RED, WIDTH/2, HEIGHT/2.5)
