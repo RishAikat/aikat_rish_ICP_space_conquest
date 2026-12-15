@@ -70,9 +70,12 @@ class Game:
         self.game_dir = path.dirname(__file__)
         self.game_save_file = path.join(self.game_dir,"highscore.txt")
         self.img_dir = path.join(self.game_dir, 'images')
-        #self.snd_dir = path.join(self.game_dir, 'sound')
         self.snd_dir = path.join(self.game_dir, 'sounds')
-        #self.pickup_snd = pg.mixer.Sound(path.join(self.snd_dir, "coin_pickup.mp3"))
+        self.pickup_snd = pg.mixer.Sound(path.join(self.snd_dir, "coin.flac"))
+        self.pickdown_snd = pg.mixer.Sound(path.join(self.snd_dir, "8bit_bomb_explosion.wav"))
+        self.pickwaydown_snd = pg.mixer.Sound(path.join(self.snd_dir, "ouch1.mp3"))
+        self.pickwaywaydown_snd = pg.mixer.Sound(path.join(self.snd_dir, "sci-fi 1_2.wav"))
+        self.pickway_snd = pg.mixer.Sound(path.join(self.snd_dir, "Accept.mp3"))
         self.map = Map(path.join(self.game_dir, map))
         # Creates file if does not exist
         try:
@@ -119,6 +122,8 @@ class Game:
                     Planet(self, col, row)
                 if tile == 'G':
                     Gem(self, col, row)
+        #pg.mixer.music.load(path.join(self.snd_dir, "bg_msc.ogg"))
+        #pg.mixer.music.play(loops=-1)
     
     def new(self, level):
         self.load_data(level)
@@ -133,6 +138,7 @@ class Game:
         self.all_planets = pg.sprite.Group()
         self.all_levels = pg.sprite.Group()
         self.all_pews = pg.sprite.Group()
+        self.all_players = pg.sprite.Group()
         self.all_pewps = pg.sprite.Group()
         # Instantiate Player Here 
         # Instantiates  all sprite classes
@@ -161,7 +167,7 @@ class Game:
                     Planet(self, col, row)
                 if tile == 'G':
                     Gem(self, col, row)
-        #pg.mixer.music.load(path.join(self.snd_dir, "background_msc.ogg"))
+        #pg.mixer.music.load(path.join(self.snd_dir, "bg_msc.ogg"))
         #pg.mixer.music.play(loops=-1)
     def run(self):
         while self.running:
@@ -202,14 +208,18 @@ class Game:
         self.draw_text(f"Score:{self.score} ", 24, YELLOW, WIDTH/2, HEIGHT/9)
         self.draw_text(f"High Score:{self.highscore} ", 24, GOLD, WIDTH/2, HEIGHT/13)
         self.draw_text(f"Lives:{self.player.lives} ", 24, PINK, WIDTH/2, HEIGHT/19)
-        self.draw_text(f"P:{self.player.collected_planets} ", 24, GREEN, WIDTH/2, HEIGHT/1.2)
-        self.draw_text(f"E:{self.player.killed_enemies} ", 24, GREEN, WIDTH/2, HEIGHT/1.35)
+        #self.draw_text(f"P:{self.player.collected_planets} ", 24, GREEN, WIDTH/2, HEIGHT/1.2)
+        #self.draw_text(f"E:{self.player.killed_enemies} ", 24, GREEN, WIDTH/2, HEIGHT/1.35)
+        self.draw_text(f"L:{self.player.level} ", 24, GREEN, WIDTH/2, HEIGHT/1.35)
         self.draw_text("WASD - Move, F - Shoot, C - Reload", 16, BLUE, WIDTH/2, HEIGHT/1.05)
         self.draw_text("Collect all planets, Kill all enemies", 16, RED, WIDTH/8, HEIGHT/450)
         pg.display.flip()
         if self.player.lives <= 0:
+            self.pickwaydown_snd.play()
             self.draw_text("GAME OVER", 160, RED, WIDTH/2, HEIGHT/2.5)
+            self.pickwaydown_snd.play()
             pg.display.flip()
+            self.pickwaydown_snd.play()
             time.sleep(3)
             pg.quit()
 

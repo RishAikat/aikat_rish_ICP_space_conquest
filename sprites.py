@@ -22,6 +22,7 @@ def collide_with_walls(sprite, group, dir):
         if hits:
             if hits[0].rect.centerx > sprite.hit_rect.centerx:
                 sprite.pos.x = hits[0].rect.left - sprite.hit_rect.width / 2
+
             if hits[0].rect.centerx < sprite.hit_rect.centerx:
                 sprite.pos.x = hits[0].rect.right + sprite.hit_rect.width / 2
             sprite.vel.x = 0
@@ -40,7 +41,7 @@ def collide_with_walls(sprite, group, dir):
 # Creates Player Class with Sprite as Super Class
 class Player(Sprite):
     def __init__(self, game, x, y):
-        self.groups = game.all_sprites
+        self.groups = game.all_sprites, game.all_players
         Sprite.__init__(self, self.groups)
         self.game = game
         # This provides us with raster images for use in animation or otherwise
@@ -167,7 +168,7 @@ class Player(Sprite):
         for h in hits:
             self.gems += 1
             self.game.score += 1
-            #self.game.pickup_snd.play()
+            self.game.pickup_snd.play()
             for i in range(20):
                 Particle(self.game, hits[0].rect.x, hits[0].rect.y, GOLD)
                 hits[0].kill()
@@ -175,17 +176,18 @@ class Player(Sprite):
         hits = pg.sprite.spritecollide(self, self.game.all_planets, True)
         for h in hits:
             self.game.score += 3
-            #self.game.pickup_snd.play()
+            self.game.pickway_snd.play()
             for i in range(20):
                 Particle(self.game, hits[0].rect.x, hits[0].rect.y, GREEN)
                 hits[0].kill()
             self.collected_planets += 1
         # Asteroid Collision
-        hits = pg.sprite.spritecollide(self, self.game.all_asteroids, True)
+        hits = pg.sprite.spritecollide(self, self.game.all_asteroids, False)
         if hits:
-            self.lives -= 1
+            self.lives -= 2
             self.game.score -= 1
             #self.kill()
+            self.game.pickdown_snd.play()
             #self.game.next_level('level21.txt')
         # Enemy Collision
         hits = pg.sprite.spritecollide(self, self.game.all_enemies, True)
@@ -200,16 +202,17 @@ class Player(Sprite):
         hits = pg.sprite.spritecollide(self, self.game.all_levels, False)
         if hits and self.level == 1:
             if self.collected_planets > 16 and self.killed_enemies > 10:
-                self.level += 1
                 self.collected_planets = 0
                 self.killed_enemies = 0
                 for sprite in self.game.all_sprites:
                     sprite.kill()
                 self.game.next_level('level2.txt')
+                self.level = 2
+
 
         if hits and self.level == 2:
             if self.collected_planets > 29 and self.killed_enemies > 31:
-                self.level += 1
+                self.level = 3
                 self.collected_planets = 0
                 self.killed_enemies = 0
                 for sprite in self.game.all_sprites:
@@ -378,6 +381,8 @@ class Enemy(Sprite):
             self.lives -=1
             if self.lives <= 0:
                 #self.spawn_gem()
+                self.game.score += 2
+                self.game.pickwaywaydown_snd.play()
                 self.kill()
                 self.game.player.killed_enemies += 1
             #self.power += 1
@@ -452,10 +457,15 @@ class Asteroid(Sprite):
         self.last_update = 0
         #print("Asteroid Instance Created")
 
-    # def update():
-    #     hits = pg.sprite.spritecollide(self, self.game.player, False)
-    #     if hits:
-    #         self.kill()
+    def update(self):
+        hits = pg.sprite.spritecollide(self, self.game.all_players, False)
+        if hits:
+            # x = self.rect.x
+            # y = self.rect.y
+            self.kill()
+            # self.event_time = floor((pg.time.get_ticks())/1000)
+            # if floor((pg.time.get_ticks())/1000) - self.event_time == 2500:
+            #     Asteroid(self, self.game, x, y)
 
 # Copied Wall Class to Make FloorTile Class with Sprite as Super Class
 class FloorTile(Sprite):
