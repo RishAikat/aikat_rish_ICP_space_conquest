@@ -56,7 +56,7 @@ import time
 class Game:
     def __init__(self):
         pg.init()
-        pg.mixer.init
+        pg.mixer.init()
         self.screen = pg.display.set_mode((WIDTH, HEIGHT))
         #print('game class initialized')
         self.clock = pg.time.Clock()
@@ -98,6 +98,7 @@ class Game:
 
     def next_level(self, level):
         self.load_data(level)
+        self.level += 1
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
                 if tile == 'B':
@@ -125,11 +126,14 @@ class Game:
         #pg.mixer.music.load(path.join(self.snd_dir, "bg_msc.ogg"))
         #pg.mixer.music.play(loops=-1)
     
-    def new(self, level):
-        self.load_data(level)
+    def new(self):
+        self.load_data('level0.txt')
+        self.level = 0
         self.all_sprites = pg.sprite.Group()
         self.all_walls = pg.sprite.Group()
         self.all_asteroids = pg.sprite.Group()
+        self.all_stars = pg.sprite.Group()
+        self.all_arrows = pg.sprite.Group()
         self.all_enemies = pg.sprite.Group()
         self.all_mobs = pg.sprite.Group()
         self.all_gems = pg.sprite.Group()
@@ -148,6 +152,16 @@ class Game:
                     Wall(self, col, row)
                 if tile == '1':
                     Asteroid(self, col, row)
+                if tile == '3':
+                    LeftArrow(self, col, row)
+                if tile == '4':
+                    UpArrow(self, col, row)
+                if tile == '5':
+                    RightArrow(self, col, row)
+                if tile == '6':
+                    DownArrow(self, col, row)
+                if tile == '7':
+                    Star(self, col, row)
                 if tile == 'U':
                     Level(self, col, row)
                 if tile == 'I':
@@ -204,13 +218,19 @@ class Game:
     def draw(self):
         self.screen.fill(BLACK)
         self.all_sprites.draw(self.screen)
-        self.draw_text("Frames per second: " + str(floor(1/self.dt)), 24, WHITE, WIDTH/2, HEIGHT/1.5)
+        #self.draw_text("Frames per second: " + str(floor(1/self.dt)), 24, WHITE, WIDTH/2, HEIGHT/1.5)
         self.draw_text(f"Score:{self.score} ", 24, YELLOW, WIDTH/2, HEIGHT/9)
         self.draw_text(f"High Score:{self.highscore} ", 24, GOLD, WIDTH/2, HEIGHT/13)
         self.draw_text(f"Lives:{self.player.lives} ", 24, PINK, WIDTH/2, HEIGHT/19)
         #self.draw_text(f"P:{self.player.collected_planets} ", 24, GREEN, WIDTH/2, HEIGHT/1.2)
         #self.draw_text(f"E:{self.player.killed_enemies} ", 24, GREEN, WIDTH/2, HEIGHT/1.35)
-        self.draw_text(f"L:{self.player.level} ", 24, GREEN, WIDTH/2, HEIGHT/1.35)
+        if self.player.display == True:
+            self.draw_text("Follow the green arrows", 18, GREEN, WIDTH/7, HEIGHT/4.8)
+            self.draw_text("Collect the planets", 1, GREEN, WIDTH/7, HEIGHT/7)
+            self.draw_text("Collect the gems", 18, GREEN, WIDTH/7, HEIGHT/6.4)
+            self.draw_text("Avoid the asteroids", 18, GREEN, WIDTH/7, HEIGHT/5.7)
+            self.draw_text("Kill the enemies", 18, GREEN, WIDTH/7, HEIGHT/5.2)
+            self.draw_text("If done, proceed to next level (Fast Forwards, blue arrows)", 18, GREEN, WIDTH/4, HEIGHT/7.6)
         self.draw_text("WASD - Move, F - Shoot, C - Reload", 16, BLUE, WIDTH/2, HEIGHT/1.05)
         self.draw_text("Collect all planets, Kill all enemies", 16, RED, WIDTH/8, HEIGHT/450)
         pg.display.flip()
@@ -230,7 +250,7 @@ if __name__ == "__main__":
 
 
 while g.running:
-    g.new('level1.txt')
+    g.new()
     g.run()
 
 pg.quit()

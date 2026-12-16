@@ -63,12 +63,13 @@ class Player(Sprite):
         self.jumping = False
         self.moving = False
         self.gems = 0
-        self.level = 1
+        z = 100
         self.collected_planets = 0
         self.killed_enemies = 0
+        self.display = True
         self.counter = 1
         self.ammo = MAX_AMMO
-        self.lives = 100
+        self.lives = z
         #print("player instance created")
         self.load_images()
 
@@ -198,21 +199,35 @@ class Player(Sprite):
             for i in range(20):
                 Particle(self.game, hits[0].rect.x, hits[0].rect.y, RED)
                 hits[0].kill()
-        # Progresses to Next Level
+        
+
+        
+        # Progresses to Next Level        
+        hits = pg.sprite.spritecollide(self, self.game.all_stars, False)
+        if hits and self.game.level == 0:
+            self.collected_planets = 0
+            self.killed_enemies = 0
+            for sprite in self.game.all_sprites:
+                sprite.kill()
+            self.game.next_level('level11.txt')
         hits = pg.sprite.spritecollide(self, self.game.all_levels, False)
-        if hits and self.level == 1:
+        if hits and self.game.level == 1:
+            if self.collected_planets > 6 and self.killed_enemies > 5:
+                self.display = False
+                self.collected_planets = 0
+                self.killed_enemies = 0
+                for sprite in self.game.all_sprites:
+                    sprite.kill()
+                self.game.next_level('level1.txt')
+        if hits and self.game.level == 2:
             if self.collected_planets > 16 and self.killed_enemies > 10:
                 self.collected_planets = 0
                 self.killed_enemies = 0
                 for sprite in self.game.all_sprites:
                     sprite.kill()
                 self.game.next_level('level2.txt')
-                self.level = 2
-
-
-        if hits and self.level == 2:
+        if hits and self.game.level == 3:
             if self.collected_planets > 29 and self.killed_enemies > 31:
-                self.level = 3
                 self.collected_planets = 0
                 self.killed_enemies = 0
                 for sprite in self.game.all_sprites:
@@ -656,3 +671,65 @@ class PewPewPew(Sprite):
         hits = pg.sprite.spritecollide(self, self.game.all_asteroids, False)
         if hits:
             self.kill()
+
+# Copied Asteroid Class to make Arrow Classes with Sprite as Super Class
+class LeftArrow(Sprite):
+    def __init__(self, game, x, y):
+        self.groups = game.all_sprites, game.all_arrows
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "spritesheetarrow.png"))
+        self.image = self.spritesheet.get_image(32,32, TILESIZE, TILESIZE)
+        self.rect = self.image.get_rect()
+        self.vel = vec(0,0)
+        self.pos = vec(x,y) * TILESIZE
+        self.rect.center = self.pos
+class DownArrow(Sprite):
+    def __init__(self, game, x, y):
+        self.groups = game.all_sprites, game.all_arrows
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "spritesheetarrow.png"))
+        self.image = self.spritesheet.get_image(0,32, TILESIZE, TILESIZE)
+        self.rect = self.image.get_rect()
+        self.vel = vec(0,0)
+        self.pos = vec(x,y) * TILESIZE
+        self.rect.center = self.pos
+class UpArrow(Sprite):
+    def __init__(self, game, x, y):
+        self.groups = game.all_sprites, game.all_arrows
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "spritesheetarrow.png"))
+        self.image = self.spritesheet.get_image(0,0, TILESIZE, TILESIZE)
+        self.rect = self.image.get_rect()
+        self.vel = vec(0,0)
+        self.pos = vec(x,y) * TILESIZE
+        self.rect.center = self.pos
+class RightArrow(Sprite):
+    def __init__(self, game, x, y):
+        self.groups = game.all_sprites, game.all_arrows
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "spritesheetarrow.png"))
+        self.image = self.spritesheet.get_image(32,0, TILESIZE, TILESIZE)
+        self.rect = self.image.get_rect()
+        self.vel = vec(0,0)
+        self.pos = vec(x,y) * TILESIZE
+        self.rect.center = self.pos
+class Star(Sprite):
+    def __init__(self, game, x, y):
+        self.groups = game.all_sprites, game.all_stars
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "spritesheetarrow.png"))
+        self.image = self.spritesheet.get_image(0,64, TILESIZE, TILESIZE)
+        self.rect = self.image.get_rect()
+        self.vel = vec(0,0)
+        self.pos = vec(x,y) * TILESIZE
+        self.rect.center = self.pos
