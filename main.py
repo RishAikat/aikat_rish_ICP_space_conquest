@@ -99,6 +99,8 @@ class Game:
     def next_level(self, level):
         self.load_data(level)
         self.level += 1
+        if self.level > 1:
+            self.text_display = False
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
                 if tile == 'B':
@@ -123,11 +125,12 @@ class Game:
                     Planet(self, col, row)
                 if tile == 'G':
                     Gem(self, col, row)
-        #pg.mixer.music.load(path.join(self.snd_dir, "bg_msc.ogg"))
-        #pg.mixer.music.play(loops=-1)
+        pg.mixer.music.load(path.join(self.snd_dir, "bg_msc.ogg"))
+        pg.mixer.music.play(loops=-1)
     
     def new(self):
         self.load_data('level0.txt')
+        self.text_display = True
         self.level = 0
         self.all_sprites = pg.sprite.Group()
         self.all_walls = pg.sprite.Group()
@@ -181,8 +184,8 @@ class Game:
                     Planet(self, col, row)
                 if tile == 'G':
                     Gem(self, col, row)
-        #pg.mixer.music.load(path.join(self.snd_dir, "bg_msc.ogg"))
-        #pg.mixer.music.play(loops=-1)
+        pg.mixer.music.load(path.join(self.snd_dir, "bg_msc.ogg"))
+        pg.mixer.music.play(loops=-1)
     def run(self):
         while self.running:
             self.dt = self.clock.tick(FPS)/1000
@@ -224,15 +227,16 @@ class Game:
         self.draw_text(f"Lives:{self.player.lives} ", 24, PINK, WIDTH/2, HEIGHT/19)
         #self.draw_text(f"P:{self.player.collected_planets} ", 24, GREEN, WIDTH/2, HEIGHT/1.2)
         #self.draw_text(f"E:{self.player.killed_enemies} ", 24, GREEN, WIDTH/2, HEIGHT/1.35)
-        if self.player.display == True:
+        if self.text_display == True:
             self.draw_text("Follow the green arrows", 18, GREEN, WIDTH/7, HEIGHT/4.8)
+            self.draw_text("Bullets go in direction of player", 18, GREEN, WIDTH/6.4, HEIGHT/7.6)
             self.draw_text("Collect the planets", 1, GREEN, WIDTH/7, HEIGHT/7)
             self.draw_text("Collect the gems", 18, GREEN, WIDTH/7, HEIGHT/6.4)
             self.draw_text("Avoid the asteroids", 18, GREEN, WIDTH/7, HEIGHT/5.7)
             self.draw_text("Kill the enemies", 18, GREEN, WIDTH/7, HEIGHT/5.2)
-            self.draw_text("If done, proceed to next level (Fast Forwards, blue arrows)", 18, GREEN, WIDTH/4, HEIGHT/7.6)
-        self.draw_text("WASD - Move, F - Shoot, C - Reload", 16, BLUE, WIDTH/2, HEIGHT/1.05)
-        self.draw_text("Collect all planets, Kill all enemies", 16, RED, WIDTH/8, HEIGHT/450)
+            self.draw_text("If done, proceed to next level (Fast Forwards, blue arrows)", 18, GREEN, WIDTH/4, HEIGHT/8.5)
+        self.draw_text("WASD - Move, F - Shoot, C - Reload", 16, BLUE, WIDTH/2, HEIGHT/1.06)
+        self.draw_text("Collect all planets/gems, Kill all enemies", 16, RED, WIDTH/8, HEIGHT/420)
         pg.display.flip()
         if self.player.lives <= 0:
             self.pickwaydown_snd.play()

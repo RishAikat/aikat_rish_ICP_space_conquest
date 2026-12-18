@@ -213,7 +213,6 @@ class Player(Sprite):
         hits = pg.sprite.spritecollide(self, self.game.all_levels, False)
         if hits and self.game.level == 1:
             if self.collected_planets > 6 and self.killed_enemies > 5:
-                self.display = False
                 self.collected_planets = 0
                 self.killed_enemies = 0
                 for sprite in self.game.all_sprites:
@@ -236,8 +235,8 @@ class Player(Sprite):
 
         hits = pg.sprite.spritecollide(self, self.game.all_pewps, True)
         for h in hits:
-            self.lives -= 1 #Enemy.power
-            self.game.score -= 1
+            self.lives -= 2 #Enemy.power
+            self.game.score -= 3
             #self.game.pickup_snd.play()
             
             for i in range(50):
@@ -477,7 +476,12 @@ class Asteroid(Sprite):
         if hits:
             # x = self.rect.x
             # y = self.rect.y
+            self.game.player.lives -= 2
+            self.game.score -= 1
+            #self.kill()
+            self.game.pickdown_snd.play()
             self.kill()
+
             # self.event_time = floor((pg.time.get_ticks())/1000)
             # if floor((pg.time.get_ticks())/1000) - self.event_time == 2500:
             #     Asteroid(self, self.game, x, y)
