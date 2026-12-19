@@ -48,7 +48,7 @@ class Player(Sprite):
         self.spritesheet = Spritesheet(path.join(self.game.img_dir, "sprite_sheet.png"))
         self.image = pg.Surface((TILESIZE, TILESIZE))
         self.image = self.spritesheet.get_image(0,0,TILESIZE,TILESIZE)
-        #self.image.set_colorkey(BLACK)
+        self.image.set_colorkey(BLACK)
         self.rect = self.image.get_rect()   
         # Player Motion
         self.vel = vec(0,0)
@@ -63,7 +63,7 @@ class Player(Sprite):
         self.jumping = False
         self.moving = False
         self.gems = 0
-        z = 100
+        z = 45
         self.collected_planets = 0
         self.killed_enemies = 0
         self.display = True
@@ -103,7 +103,6 @@ class Player(Sprite):
         else:
             PewPew(self.game, self.hit_rect.centerx, self.rect.centery, TILESIZE/8, TILESIZE/8, (self.acc.x)*20, (self.acc.y)*20)
 
-    def jump(self):
         pass
     # Picks Up Player Skins
     def load_images(self):
@@ -185,8 +184,8 @@ class Player(Sprite):
         # Asteroid Collision
         hits = pg.sprite.spritecollide(self, self.game.all_asteroids, False)
         if hits:
-            self.lives -= 2
-            self.game.score -= 1
+            self.lives -= 1
+            self.game.score -= 2
             #self.kill()
             self.game.pickdown_snd.play()
             #self.game.next_level('level21.txt')
@@ -226,13 +225,21 @@ class Player(Sprite):
                     sprite.kill()
                 self.game.next_level('level2.txt')
         if hits and self.game.level == 3:
-            if self.collected_planets > 29 and self.killed_enemies > 31:
+            if self.collected_planets > 22 and self.killed_enemies > 23:
                 self.collected_planets = 0
                 self.killed_enemies = 0
                 for sprite in self.game.all_sprites:
                     sprite.kill()
                 self.game.next_level('level3.txt')
+        if hits and self.game.level == 4:
+            if self.collected_planets > 39 and self.killed_enemies > -1:
+                self.collected_planets = 0
+                self.killed_enemies = 0
+                for sprite in self.game.all_sprites:
+                    sprite.kill()
+                pg.quit()
 
+        # Collision with enemy projectiles
         hits = pg.sprite.spritecollide(self, self.game.all_pewps, True)
         for h in hits:
             self.lives -= 2 #Enemy.power
@@ -249,81 +256,7 @@ class Player(Sprite):
         collide_with_walls(self, self.game.all_walls, 'y')
         self.rect.center = self.hit_rect.center
 
-# Copied over and modifed code from class Player
-class Mob(Sprite):
-    def __init__(self, game, x, y):
-        self.groups = game.all_sprites
-        Sprite.__init__(self, self.groups)
-        self.game = game
-        # This provides us with raster images for use in animation or otherwise
-        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "sprite_sheet.png"))
-        self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.image = self.spritesheet.get_image(0,0,TILESIZE,TILESIZE)
-        self.image.set_colorkey(RED)
-        #self.image.fill(WHITE)
-        self.rect = self.image.get_rect()
-        self.rect.x = x
-        self.rect.y = y 
-        self.speed = 275
-        self.vel = vec(0,0)
-        self.pos = vec(x,y) * TILESIZE
-        self.hit_rect = MOB_HIT_RECT
-        # Start with current frames and last update at zero so we can cycle through animations
-        self.current_frame = 0
-        self.last_update = 0
-        # Accounting for the states of the mob.
-        self.jumping = False
-        self.moving = False
-        #print("enemy instance created")
-        self.load_images()
-
-    # Picks Up Mob Skins
-    def load_images(self):
-            self.idle_frames = [self.spritesheet.get_image(64,32, TILESIZE, TILESIZE), 
-                                self.spritesheet.get_image(96,0, TILESIZE, TILESIZE), 
-                                self.spritesheet.get_image(64,32, TILESIZE, TILESIZE), 
-                                self.spritesheet.get_image(96,32, TILESIZE, TILESIZE)]
-    
-    # Cycles through Mob Animations
-    def animate(self):
-        now = pg.time.get_ticks()
-        if not self.jumping and not self.moving:
-            # Decides when to switch to next frame
-            if now - self.last_update > 350:
-                self.last_update = now
-                self.current_frame = (self.current_frame + 1) % len(self.idle_frames)
-                bottom = self.rect.bottom
-                self.image = self.idle_frames[self.current_frame]
-                self.rect = self.image.get_rect()
-                self.rect.bottom = bottom
-        elif self.moving:
-            if now - self.last_update > 350:
-                self.last_update = now
-                self.current_frame = (self.current_frame + 1) % len(self.idle_frames)
-                bottom = self.rect.bottom
-                self.image = self.moving_frames[self.current_frame]
-                self.rect = self.image.get_rect()
-                self.rect.bottom = bottom
-
-    #Rules for Mob Movement
-    def follow(self,obj):
-        # Make the mob follow the player, which is the objective
-        direction = vec(obj.rect.centerx - self.rect.centerx, obj.rect.centery - self.rect.centery)
-        if direction.length() > 0:
-            direction = direction.normalize()
-        self.vel = direction
-    
-    def update(self):   
-        self.animate()
-        self.follow(self.game.player)
-        self.pos += self.vel * self.speed * self.game.dt
-        self.hit_rect.centerx = self.pos.x
-        collide_with_walls(self, self.game.all_walls, 'x')
-        self.hit_rect.centery = self.pos.y
-        collide_with_walls(self, self.game.all_walls, 'y')
-        self.rect.center = self.hit_rect.center
-
-# Copied over and modifed code from class Mob
+# Copied over and modifed code from class Mob (Player)
 class Enemy(Sprite):
     def __init__(self, game, x, y):
         self.groups = game.all_sprites
@@ -383,11 +316,13 @@ class Enemy(Sprite):
                 self.rect = self.image.get_rect()
                 self.rect.bottom = bottom
 
+    # Not used in Final
     def spawn_gem(self):
         x = self.pos.x
         y = self.pos.y
         Gem.spawn_gem(self.game, x, y)
 
+    # Checks for collision with Player projectiles
     def update(self):   
         self.animate()
         hits = pg.sprite.spritecollide(self, self.game.all_pews, True)
@@ -522,7 +457,7 @@ class FloorTile(Sprite):
                             self.spritesheet.get_image(0, 96, TILESIZE, TILESIZE), 
                             self.spritesheet.get_image(32, 96, TILESIZE, TILESIZE)]
             
-        # Cycles through Ice Animations
+    # Cycles through Ice Animations
     def animate(self):
         now = pg.time.get_ticks()
         if now - self.last_update > 350:
@@ -605,6 +540,7 @@ class Planet(Sprite):
         #print("Planet Instance Created")
 
 # Copied Gem Class to Make Level Class with Sprite as Super Class
+# Sprite for continuing to next level
 class Level(Sprite):
     def __init__(self, game, x, y):
         self.groups = game.all_sprites, game.all_levels
@@ -635,8 +571,12 @@ class PewPew(Sprite):
         self.speed_y = sy
         self.fired = False
 
+    # Cannot go through asteroids or walls
     def update(self):
         hits = pg.sprite.spritecollide(self, self.game.all_asteroids, False)
+        if hits:
+            self.kill()
+        hits = pg.sprite.spritecollide(self, self.game.all_walls, False)
         if hits:
             self.kill()
         self.rect.x += self.speed_x
@@ -663,6 +603,7 @@ class PewPewPew(Sprite):
         self.count = 0
         self.fired = False
 
+    # Cannot go through asteroids or walls
     def update(self):
         self.rect.centerx += (self.objx - self.rect.centerx)/60
         self.rect.centery += (self.objy - self.rect.centery)/60
@@ -675,8 +616,12 @@ class PewPewPew(Sprite):
         hits = pg.sprite.spritecollide(self, self.game.all_asteroids, False)
         if hits:
             self.kill()
+        hits = pg.sprite.spritecollide(self, self.game.all_pewps, False)
+        if hits:
+            self.kill()
 
 # Copied Asteroid Class to make Arrow Classes with Sprite as Super Class
+# Guiding Arrows
 class LeftArrow(Sprite):
     def __init__(self, game, x, y):
         self.groups = game.all_sprites, game.all_arrows

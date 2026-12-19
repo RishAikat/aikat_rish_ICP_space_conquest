@@ -4,31 +4,6 @@
 
 '''
 
-BBBBBBBBBBBBBBBBBBBBBBBBUUUBBBB
-B...G.....E..I.E.....PPPPPPPPPB
-B..E.1P..1.1...GG...II..IG....B
-B.1.....1111111111111111111111B
-B.II......11.....1.1..1....I..B
-B.1..P..1IIIIIII.IIIIIIIIIIIIIB
-B.1..1P....1...1..1.P1I.11....B
-B11111111111111111.1111....E..B
-B1.E....111.1..1111..1.1..G1.1B
-B1.111G1.1I.E1.1..1...P..1...1B
-B...1E1E.IIIIIIIIIIII.IIII.E1.B
-B..1.P111111111111111111111111B
-B1I.1E.I...I.1I.E11I1III.E.1.EB
-B.EE..1IIIIIIIIIIIIIIIIII.II..B
-B..IIIIIIIIIIIIIIIIIIIIIII.I..B
-B1111111111111111111111...1...B
-BE.1..1..I..1E..1....1.E......B
-B...E1..1E....1P.1G.1..111E11.B
-B1...1I..I.I.EI.IIII.IE.I.I.I.B.
-B1...GE.PE11111111111111111111B.
-B........IIII...I.I1..I...PPPPB
-BI1.....I..IIIII..PI...I..PPPPB
-B..PI.....G...I.I1.I....1.PPP9B
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-
 The game engine consists of three (four) basic components:
 Input - keys, buttons, voice, mouse, touch, breath, movement, control stick
 Process - input processed (direction of control, magnitude)
@@ -96,27 +71,38 @@ class Game:
                 self.highscore = 0
                 #print("Highscore 0")
 
+    # Code to load next level
     def next_level(self, level):
         self.load_data(level)
         self.level += 1
         if self.level > 1:
             self.text_display = False
+        # Enumerating the sprites per every row
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
                 if tile == 'B':
                     Wall(self, col, row)
                 if tile == '1':
                     Asteroid(self, col, row)
+                if tile == '3':
+                    LeftArrow(self, col, row)
+                if tile == '4':
+                    UpArrow(self, col, row)
+                if tile == '5':
+                    RightArrow(self, col, row)
+                if tile == '6':
+                    DownArrow(self, col, row)
+                if tile == '7':
+                    Star(self, col, row)
                 if tile == 'U':
                     Level(self, col, row)
                 if tile == 'I':
                     f = FloorTile(self, col, row)
                     f.variant = 'ice'
+
+        # Enumerating main sprites on top
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
-                
-                if tile == 'M':
-                    Mob(self, col, row)
                 if tile == 'E':
                     Enemy(self, col, row)
                 if tile == '9':
@@ -127,7 +113,9 @@ class Game:
                     Gem(self, col, row)
         pg.mixer.music.load(path.join(self.snd_dir, "bg_msc.ogg"))
         pg.mixer.music.play(loops=-1)
-    
+
+
+    # Instantiating sprite classes, enumerating sprites of level 0
     def new(self):
         self.load_data('level0.txt')
         self.text_display = True
@@ -174,8 +162,6 @@ class Game:
                 
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
-                if tile == 'M':
-                    Mob(self, col, row)
                 if tile == 'E':
                     Enemy(self, col, row)
                 if tile == '9':
@@ -227,6 +213,7 @@ class Game:
         self.draw_text(f"Lives:{self.player.lives} ", 24, PINK, WIDTH/2, HEIGHT/19)
         #self.draw_text(f"P:{self.player.collected_planets} ", 24, GREEN, WIDTH/2, HEIGHT/1.2)
         #self.draw_text(f"E:{self.player.killed_enemies} ", 24, GREEN, WIDTH/2, HEIGHT/1.35)
+        # Intro rules
         if self.text_display == True:
             self.draw_text("Follow the green arrows", 18, GREEN, WIDTH/7, HEIGHT/4.8)
             self.draw_text("Bullets go in direction of player", 18, GREEN, WIDTH/6.4, HEIGHT/7.6)
@@ -234,7 +221,8 @@ class Game:
             self.draw_text("Collect the gems", 18, GREEN, WIDTH/7, HEIGHT/6.4)
             self.draw_text("Avoid the asteroids", 18, GREEN, WIDTH/7, HEIGHT/5.7)
             self.draw_text("Kill the enemies", 18, GREEN, WIDTH/7, HEIGHT/5.2)
-            self.draw_text("If done, proceed to next level (Fast Forwards, blue arrows)", 18, GREEN, WIDTH/4, HEIGHT/8.5)
+            self.draw_text("If finished, proceed to next level (Fast Forwards, blue arrows)", 18, GREEN, WIDTH/4, HEIGHT/8.5)
+            self.draw_text("Collect all planets, kill all enemies to finish level", 18, GREEN, WIDTH/4.8, HEIGHT/9.7)
         self.draw_text("WASD - Move, F - Shoot, C - Reload", 16, BLUE, WIDTH/2, HEIGHT/1.06)
         self.draw_text("Collect all planets/gems, Kill all enemies", 16, RED, WIDTH/8, HEIGHT/420)
         pg.display.flip()
